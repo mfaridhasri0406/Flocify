@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f6ef">
+<title>Pemantauan · Flocify</title>
+<link rel="stylesheet" href="style.css">
+<script src="sensor.js" defer></script>
+</head>
+<body>
+<header class="bar"><a class="brand" href="index.html"><span class="symbol" aria-hidden="true">≋</span> Flocify</a><nav aria-label="Navigasi utama"><a href="index.html" >Beranda</a><a href="pemantauan.html" aria-current="page">Pemantauan</a></nav></header>
+<main><section class="monitor"><p class="kicker"><i></i> Sensor ESP32</p><h1>Pemantauan air<span>.</span></h1><p id="status" role="status">Menunggu sumber data sensor.</p><div class="readings"><section><h2>Parameter air</h2><dl><div><dt>Suhu air</dt><dd><b id="suhu">–</b> °C</dd></div><div><dt>Derajat keasaman (pH)</dt><dd><b id="ph">–</b> </dd></div><div><dt>Total padatan terlarut (TDS)</dt><dd><b id="tds">–</b> ppm</dd></div><div><dt>Kekeruhan</dt><dd><b id="kekeruhan">–</b> NTU</dd></div><div><dt>Jarak permukaan air</dt><dd><b id="jarak">–</b> cm</dd></div></dl></section><section class="optik"><p class="kicker">TCS34725</p><h2>Warna sampel</h2><p>Intensitas cahaya pada empat kanal sensor.</p><dl><div><dt>Merah (R)</dt><dd id="r">–</dd></div><div><dt>Hijau (G)</dt><dd id="g">–</dd></div><div><dt>Biru (B)</dt><dd id="b">–</dd></div><div><dt>Jernih (C)</dt><dd id="c">–</dd></div></dl></section></div><details><summary>Sumber data sensor</summary><form novalidate><label for="url">Alamat data JSON dari perangkat atau server</label><input type="url" id="url" placeholder="https://…" required><button>Hubungkan</button><p id="message" role="status"></p></form></details></section></main>
+<footer><span>Flocify</span> Prototipe pemantauan air bioflok</footer>
+</body></html>
