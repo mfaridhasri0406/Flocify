@@ -15,15 +15,23 @@ main { flex: 1; }
 a { color: inherit; }
 a:focus-visible { outline: 3px solid #bc7b38; outline-offset: 3px; }
 .wrap { width: min(92%, 76rem); margin-inline: auto; }
-header { border-bottom: 1px solid var(--line); }
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--landscape);
+  color: var(--paper);
+}
+html { scroll-padding-top: 5rem; }
+header a:focus-visible { outline-color: #ffe1a8; }
 .bar, .foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .bar { padding-block: 1rem; }
 .brand { display: inline-flex; align-items: center; gap: .5rem; font-size: 1.65rem; font-weight: 700; letter-spacing: -.065em; line-height: 1.2; text-decoration: none; }
 .symbol { display: grid; place-items: center; width: 1.2em; height: 1.2em; border-radius: 50% 50% 50% 16%; background: var(--ink); color: var(--paper); font: 1.15em/1 Georgia, serif; }
 nav { display: flex; flex-wrap: wrap; gap: .28rem; }
 nav a { display: inline-block; padding: .45rem .85rem; border-radius: 2rem; text-decoration: none; font-size: .94rem; font-weight: 550; }
-.bar nav a:hover { background: #e9eade; }
-.bar nav a[aria-current] { background: var(--ink); color: #fff; }
+.bar nav a:hover { background: #ffffff24; }
+.bar nav a[aria-current] { background: var(--paper); color: var(--ink); }
 .hero { margin-top: 1.4rem; position: relative; isolation: isolate; display: flex; align-items: center; min-height: clamp(23rem, 36vw, 31rem); overflow: hidden; border-radius: .55rem; color: white; background: var(--ink); }
 .hero img, .hero::after { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; object-fit: cover; }
 .hero::after { content: ""; background: linear-gradient(90deg, #102f25ed, #2139228c 45%, #42301a12); z-index: -1; }
@@ -70,7 +78,7 @@ tbody th { font-weight: 500; }
 td { white-space: nowrap; }
 footer { background: var(--landscape); color: #fcfaf2; }
 .foot { padding-block: 2.25rem; }
-.foot .symbol { background: #f3efdf; color: var(--ink); }
+.bar .symbol, .foot .symbol { background: #f3efdf; color: var(--ink); }
 .foot p { margin: .45rem 0 0; font-size: .9rem; color: #ebeada; }
 .foot nav a:hover, .foot nav a[aria-current] { text-decoration: underline; text-underline-offset: .35rem; }
 @media (max-width: 680px) {
@@ -82,6 +90,7 @@ footer { background: var(--landscape); color: #fcfaf2; }
   figure img { max-height: none; }
 }
 @media (max-width: 480px) {
+  html { scroll-padding-top: 7.5rem; }
   .bar { align-items: flex-start; flex-direction: column; gap: .7rem; padding-block: .85rem; }
   .bar nav { width: 100%; justify-content: space-between; }
   nav a { padding: .42rem .65rem; }
