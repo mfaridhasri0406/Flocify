@@ -1,58 +1,48 @@
-const fields = ['suhu','ph','tds','kekeruhan','jarak','r','g','b','c'];
-const byId = id => document.getElementById(id);
-const format = new Intl.NumberFormat('id-ID', {maximumFractionDigits: 2});
-const input = byId('url');
-let endpoint = '';
-let timer;
-let request;
-try { endpoint = localStorage.getItem('flocify.endpoint') || ''; } catch {}
-input.value = endpoint;
+const endpoint = 'https://flocify-f6c3c-default-rtdb.asia-southeast1.firebasedatabase.app/.json';
+const fields = ['suhu', 'ph', 'tds', 'kekeruhan', 'jarak', 'r', 'g', 'b', 'c'];
+const format = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 });
+const statusLine = document.getElementById('status');
+let sample = {};
 
-function clearValues() {
-  for (const field of fields) byId(field).textContent = '–';
+function render(message) {
+  for (const field of fields) {
+    const value = sample[field];
+    document.getElementById(field).textContent = Number.isFinite(value) ? format.format(value) : '–';
+  }
+  statusLine.textContent = message;
 }
 
-async function refresh() {
-  const controller = new AbortController();
-  request = controller;
-  const timeout = setTimeout(() => controller.abort(), 8000);
-  try {
-    const response = await fetch(endpoint, {signal: controller.signal, cache: 'no-store', credentials: 'omit'});
-    if (!response.ok) throw new Error();
-    const data = await response.json();
-    if (!data || !fields.some(field => Number.isFinite(data[field]))) throw new Error();
-    if (request !== controller) return;
-    for (const field of fields) {
-      byId(field).textContent = Number.isFinite(data[field]) ? format.format(data[field]) : '–';
+function connect() {
+  const stream = new EventSource(endpoint);
+  function retry(message) {
+    stream.close();
+    sample = {};
+    render(message + ' Mencoba kembali dalam 5 detik.');
+    setTimeout(connect, 5000);
+  }
+
+  function update(event) {
+    const { path, data } = JSON.parse(event.data);
+    if (path === '/') {
+      if (event.type === 'put') sample = {};
+      for (const field of fields) {
+        if (data && Object.hasOwn(data, field)) sample[field] = data[field];
+      }
+    } else {
+      const field = path.slice(1);
+      if (!fields.includes(field)) return;
+      sample[field] = data;
     }
-    byId('status').textContent = 'Data diterima pukul ' + new Date().toLocaleTimeString('id-ID') + '. Pembaruan setiap 5 detik.';
-  } catch {
-    if (request !== controller) return;
-    clearValues();
-    byId('status').textContent = 'Data belum dapat dibaca. Periksa alamat dan koneksi perangkat. Percobaan berikutnya dalam 5 detik.';
-  } finally {
-    clearTimeout(timeout);
-    if (request === controller) timer = setTimeout(refresh, 5000);
+    const hasData = fields.some(field => Number.isFinite(sample[field]));
+    render(hasData
+      ? 'Data diterima pukul ' + new Date().toLocaleTimeString('id-ID') + '.'
+      : 'Menunggu pembacaan sensor dari ESP32.');
   }
-}
 
-document.querySelector('form').addEventListener('submit', event => {
-  event.preventDefault();
-  let url;
-  try {
-    url = new URL(input.value.trim());
-    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) throw new Error();
-  } catch {
-    byId('message').textContent = 'Masukkan alamat HTTP atau HTTPS yang valid.';
-    return;
-  }
-  endpoint = url.href;
-  try { localStorage.setItem('flocify.endpoint', endpoint); } catch {}
-  clearTimeout(timer);
-  request?.abort();
-  clearValues();
-  byId('message').textContent = '';
-  byId('status').textContent = 'Menghubungi sumber data…';
-  refresh();
-});
-if (endpoint) refresh();
+  stream.addEventListener('put', update);
+  stream.addEventListener('patch', update);
+  stream.addEventListener('cancel', () => retry('Izin baca data Firebase ditolak.'));
+  stream.addEventListener('auth_revoked', () => retry('Izin baca data Firebase telah berakhir.'));
+  stream.onerror = () => retry('Firebase belum dapat diakses. Periksa koneksi dan izin baca data.');
+}
+connect();
