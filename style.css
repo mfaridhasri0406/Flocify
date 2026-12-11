@@ -225,3 +225,32 @@ footer { background: var(--landscape); color: #fcfaf2; }
 @media (max-width: 720px) {
   .monitor-head { grid-template-columns: 1fr; gap: 1rem; }
 }
+@font-face {
+  font-family: "Flocify Fraunces";
+  src: url("fonts/Fraunces.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Flocify DM Sans";
+  src: url("fonts/DM-Sans.ttf") format("truetype");
+  font-weight: 100 1000;
+  font-display: swap;
+}
+.monitor {
+  font-family: "Flocify DM Sans", "Segoe UI", sans-serif;
+  font-optical-sizing: auto;
+}
+.monitor h1, .monitor .readings h2 {
+  font-family: "Flocify Fraunces", Georgia, serif;
+  font-weight: 560;
+  letter-spacing: -.035em;
+}
+.monitor h1 { line-height: 1.17; }
+.monitor .readings h2 { font-size: 1.48rem; }
+.monitor .measurement strong, .monitor .parameter-picker small, .monitor .readings dd {
+  font-family: "Flocify DM Sans", sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.monitor .measurement strong { font-weight: 620; }
+.monitor .save-tools button { font-weight: 720; letter-spacing: -.015em; }
