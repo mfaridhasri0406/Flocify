@@ -14,7 +14,31 @@
 <a href="pemantauan.html" aria-current="page">Pemantauan</a>
 <a href="pengujian.html">Pengujian</a></nav>
   </div></header>
-  <main class="wrap"><section class="monitor"><div class="monitor-head"><p class="kicker">Sensor ESP32</p><h1>Pemantauan air</h1><p id="status" role="status">Menghubungkan ke Firebase…</p></div><div class="readings"><section><h2>Parameter air</h2><dl><div><dt>Suhu air</dt><dd><b id="suhu">–</b> °C</dd></div><div><dt>Derajat keasaman (pH)</dt><dd><b id="ph">–</b> </dd></div><div><dt>Total padatan terlarut (TDS)</dt><dd><b id="tds">–</b> ppm</dd></div><div><dt>Kekeruhan</dt><dd><b id="kekeruhan">–</b> NTU</dd></div><div><dt>Jarak permukaan air</dt><dd><b id="jarak">–</b> cm</dd></div></dl></section><section class="optik"><p class="kicker">TCS34725</p><h2>Warna sampel</h2><p>Intensitas cahaya pada empat kanal sensor.</p><dl><div><dt>Merah (R)</dt><dd id="r">–</dd></div><div><dt>Hijau (G)</dt><dd id="g">–</dd></div><div><dt>Biru (B)</dt><dd id="b">–</dd></div><div><dt>Jernih (C)</dt><dd id="c">–</dd></div></dl></section></div></section></main>
+  <main class="wrap"><section class="monitor"><div class="monitor-head"><p class="kicker">Sensor ESP32</p><h1>Pemantauan air</h1><p id="status" role="status">Menghubungkan ke Firebase…</p></div><div class="readings"><section class="water-panel" aria-labelledby="water-title">
+  <h2 id="water-title">Parameter air</h2>
+  <div class="parameter-picker" role="group" aria-label="Pilih parameter untuk melihat tren">
+    <button type="button" data-field="suhu" data-title="Suhu air" data-unit="°C" aria-pressed="true"><span>Suhu</span><small><b id="suhu">–</b> °C</small></button>
+<button type="button" data-field="ph" data-title="Derajat keasaman (pH)" data-unit="" aria-pressed="false"><span>pH</span><small><b id="ph">–</b> </small></button>
+<button type="button" data-field="tds" data-title="Total padatan terlarut (TDS)" data-unit="ppm" aria-pressed="false"><span>TDS</span><small><b id="tds">–</b> ppm</small></button>
+<button type="button" data-field="kekeruhan" data-title="Kekeruhan air" data-unit="NTU" aria-pressed="false"><span>Kekeruhan</span><small><b id="kekeruhan">–</b> NTU</small></button>
+<button type="button" data-field="jarak" data-title="Jarak permukaan air" data-unit="cm" aria-pressed="false"><span>Jarak</span><small><b id="jarak">–</b> cm</small></button>
+  </div>
+  <section class="instrument" aria-labelledby="metric-title">
+    <div class="instrument-top">
+      <div><h3 id="metric-title">Suhu air</h3><p class="measurement"><strong id="metric-value">–</strong> <span id="metric-unit">°C</span></p></div>
+      <span class="trend-label">Tren sesi ini</span>
+    </div>
+    <div class="plot">
+      <svg viewBox="0 0 500 100" preserveAspectRatio="none" role="img" aria-label="Tren pembacaan sensor" hidden><polyline fill="none" stroke="currentColor" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
+      <p id="plot-note">Menunggu pembacaan suhu air.</p>
+    </div>
+    <div class="time-scale"><span id="first-time"></span><span id="last-time"></span></div>
+  </section>
+  <details class="history"><summary>Riwayat pembacaan <span id="sample-count">0</span></summary>
+    <p id="empty-history">Belum ada pembacaan untuk parameter ini.</p>
+    <ol id="sample-list" aria-label="Pembacaan terbaru terlebih dahulu"></ol>
+  </details>
+</section><section class="optik"><p class="kicker">TCS34725</p><h2>Warna sampel</h2><p>Intensitas cahaya pada empat kanal sensor.</p><dl><div><dt>Merah (R)</dt><dd id="r">–</dd></div><div><dt>Hijau (G)</dt><dd id="g">–</dd></div><div><dt>Biru (B)</dt><dd id="b">–</dd></div><div><dt>Jernih (C)</dt><dd id="c">–</dd></div></dl></section></div></section></main>
   <footer><div class="foot wrap">
     <div><a class="brand" href="index.html"><span class="symbol" aria-hidden="true">≋</span>Flocify</a><p>Prototipe pemantauan kualitas air bioflok</p></div>
     <nav aria-label="Navigasi bawah"><a href="index.html">Beranda</a>

@@ -3,6 +3,60 @@ const fields = ['suhu', 'ph', 'tds', 'kekeruhan', 'jarak', 'r', 'g', 'b', 'c'];
 const format = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 });
 const statusLine = document.getElementById('status');
 let sample = {};
+const choices = [...document.querySelectorAll('.parameter-picker button')];
+const historyByField = new Map(choices.map(button => [button.dataset.field, []]));
+const clock = new Intl.DateTimeFormat('id-ID', {hour: '2-digit', minute: '2-digit', second: '2-digit'});
+const element = id => document.getElementById(id);
+const plot = document.querySelector('.plot svg');
+let selected = choices[0];
+
+function renderInstrument() {
+  const {field, title, unit} = selected.dataset;
+  const points = historyByField.get(field);
+  const value = sample[field];
+  element('metric-title').textContent = title;
+  element('metric-value').textContent = Number.isFinite(value) ? format.format(value) : '–';
+  element('metric-unit').textContent = unit;
+  element('sample-count').textContent = points.length;
+  element('empty-history').hidden = points.length > 0;
+  const ready = points.length >= 2;
+  plot.toggleAttribute('hidden', !ready);
+  element('plot-note').hidden = ready;
+  element('plot-note').textContent = points.length
+    ? 'Tren muncul setelah pembacaan berikutnya.'
+    : 'Menunggu pembacaan ' + title.toLowerCase() + '.';
+  element('first-time').textContent = ready ? clock.format(points[0].time) : '';
+  element('last-time').textContent = ready ? clock.format(points.at(-1).time) : '';
+  if (ready) {
+    const values = points.map(point => point.value);
+    const low = Math.min(...values), high = Math.max(...values);
+    const duration = points.at(-1).time - points[0].time;
+    const coordinates = points.map((point, index) => {
+      const x = duration ? (point.time - points[0].time) / duration : index / (points.length - 1);
+      const y = high === low ? 50 : 94 - 88 * (point.value - low) / (high - low);
+      return (3 + 494 * x) + ',' + y;
+    });
+    plot.querySelector('polyline').setAttribute('points', coordinates.join(' '));
+    plot.setAttribute('aria-label', title + ', minimum ' + format.format(low) + ' ' + unit + ', maksimum ' + format.format(high) + ' ' + unit);
+  }
+  const rows = points.slice().reverse().map(point => {
+    const row = document.createElement('li');
+    const reading = document.createElement('strong');
+    reading.textContent = format.format(point.value) + ' ' + unit;
+    row.append(clock.format(point.time), reading);
+    return row;
+  });
+  element('sample-list').replaceChildren(...rows);
+}
+
+for (const button of choices) {
+  button.addEventListener('click', () => {
+    selected.setAttribute('aria-pressed', 'false');
+    selected = button;
+    selected.setAttribute('aria-pressed', 'true');
+    renderInstrument();
+  });
+}
 
 function render(message) {
   for (const field of fields) {
@@ -10,6 +64,7 @@ function render(message) {
     document.getElementById(field).textContent = Number.isFinite(value) ? format.format(value) : '–';
   }
   statusLine.textContent = message;
+  renderInstrument();
 }
 
 function connect() {
@@ -34,6 +89,14 @@ function connect() {
       sample[field] = data;
     }
     const hasData = fields.some(field => Number.isFinite(sample[field]));
+    const time = Date.now();
+    for (const [field, points] of historyByField) {
+      const received = path === '/' ? data && Object.hasOwn(data, field) : path === '/' + field;
+      if (received && Number.isFinite(sample[field])) {
+        points.push({time, value: sample[field]});
+        if (points.length > 30) points.shift();
+      }
+    }
     render(hasData
       ? 'Data diterima pukul ' + new Date().toLocaleTimeString('id-ID') + '.'
       : 'Menunggu pembacaan sensor dari ESP32.');
