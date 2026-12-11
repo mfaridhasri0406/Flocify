@@ -1,8 +1,8 @@
 # Flocify
 
-Situs statis berbahasa Indonesia untuk penelitian pemantauan kualitas air bioflok. Jalankan Live Server atau `python -m http.server` dari akar repositori, lalu buka `/frontend/index.html`.
+Situs statis berbahasa Indonesia untuk penelitian pemantauan kualitas air bioflok. Jalankan Live Server atau `python -m http.server` dari akar repositori, lalu buka `/index.html`.
 
-- `frontend/` berisi empat halaman, CSS, font, gambar, serta logika tampilan dan interaksi.
+- `frontend/` berisi halaman Pemantauan, Pengujian, dan Riwayat, CSS, font, gambar, serta logika tampilan dan interaksi.
 - `backend/` berisi modul akses Firebase untuk aliran sensor dan arsip pengukuran. Modul dipanggil dari peramban. Layanan backend berjalan di Firebase dan izin akses diatur melalui Firebase Security Rules.
 
 Halaman Pemantauan membaca aliran peristiwa Firebase Realtime Database secara otomatis melalui endpoint di `backend/realtime.js`. Endpoint saat ini menunjuk ke akar database dan mengharapkan satu objek sampel terbaru dengan properti numerik `suhu` (°C), `ph`, `tds` (ppm), `kekeruhan` (NTU), `jarak` (cm), serta `r`, `g`, `b`, dan `c` (nilai mentah TCS34725). Jika perangkat menulis pada simpul lain, arahkan endpoint ke simpul sampel tersebut. Peramban memerlukan izin baca pada simpul yang dituju. Waktu yang ditampilkan adalah waktu data diterima oleh peramban.
