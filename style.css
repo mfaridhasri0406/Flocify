@@ -182,3 +182,12 @@ footer { background: var(--landscape); color: #fcfaf2; }
 #empty-history { font-size: .9rem; color: var(--muted); }
 #sample-list { margin: 0; padding: 0; max-height: 13rem; overflow: auto; }
 #sample-list li { display: flex; justify-content: space-between; padding: .4rem .25rem; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.archive { padding-block: clamp(2rem, 5vw, 4rem); min-width: 0; }
+.archive-scroll { overflow-x: auto; }
+.archive-scroll caption { text-align: left; margin-bottom: .8rem; font-weight: 600; }
+.archive-scroll table { min-width: 57rem; }
+.archive-scroll td:first-child { text-align: left; }
+.archive-retry { background: var(--ink); color: white; padding: .6rem 1rem; border: none; border-radius: .35rem; font: inherit; cursor: pointer; }
+@media (max-width: 480px) {
+  .bar nav a { padding-inline: .32rem; }
+}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f8f7f1">
+  <title>Riwayat · Flocify</title>
+  <link rel="stylesheet" href="style.css">
+
+  <script type="module" src="riwayat.js"></script>
+</head>
+<body>
+  <header><div class="bar wrap"><a class="brand" href="index.html"><span class="symbol" aria-hidden="true">≋</span>Flocify</a>
+    <nav aria-label="Navigasi utama"><a href="index.html">Beranda</a>
+<a href="pemantauan.html">Pemantauan</a>
+<a href="pengujian.html">Pengujian</a>
+<a href="riwayat.html" aria-current="page">Riwayat</a></nav>
+  </div></header>
+  <main class="wrap archive">
+    <div class="pagehead"><p class="kicker">Arsip sensor</p><h1>Riwayat pengukuran</h1></div>
+    <p id="archive-status" role="status">Memuat pembacaan dari Cloud Firestore…</p>
+    <button type="button" class="archive-retry" hidden>Muat ulang</button>
+    <div class="archive-scroll" tabindex="0" role="region" aria-label="Tabel riwayat sensor" hidden>
+      <table><caption>50 pembacaan terakhir · Waktu Indonesia Barat</caption><thead><tr>
+      <th scope="col">Waktu (WIB)</th><th scope="col">Suhu (°C)</th><th scope="col">pH</th><th scope="col">TDS (ppm)</th><th scope="col">Kekeruhan (NTU)</th><th scope="col">Jarak (cm)</th><th scope="col">Merah</th><th scope="col">Hijau</th><th scope="col">Biru</th><th scope="col">Jernih</th>
+      </tr></thead><tbody></tbody></table>
+    </div>
+  </main>
+  <footer><div class="foot wrap">
+    <div><a class="brand" href="index.html"><span class="symbol" aria-hidden="true">≋</span>Flocify</a><p>Prototipe pemantauan kualitas air bioflok</p></div>
+    <nav aria-label="Navigasi bawah"><a href="index.html">Beranda</a>
+<a href="pemantauan.html">Pemantauan</a>
+<a href="pengujian.html">Pengujian</a>
+<a href="riwayat.html" aria-current="page">Riwayat</a></nav>
+  </div></footer>
+</body>
+</html>
