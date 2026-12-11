@@ -128,7 +128,7 @@ function render(message) {
 // KONEKSI KE REALTIME DATABASE
 // ----------------------------------------------------
 
-listenToSensor((type, path, data) => {
+listenToSensor(fields, (type, path, data) => {
   // Pada akar Realtime Database, put mengganti seluruh sampel dan patch hanya memperbarui kanal yang dikirim.
   if (path === '/') {
     if (type === 'put') sample = {};
