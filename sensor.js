@@ -1,3 +1,7 @@
+// ----------------------------------------------------
+// PENGATURAN DATA SENSOR
+// ----------------------------------------------------
+
 const endpoint = 'https://flocify-f6c3c-default-rtdb.asia-southeast1.firebasedatabase.app/.json';
 const fields = ['suhu', 'ph', 'tds', 'kekeruhan', 'jarak', 'r', 'g', 'b', 'c'];
 const format = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 });
@@ -10,6 +14,10 @@ const clock = new Intl.DateTimeFormat('id-ID', {hour: '2-digit', minute: '2-digi
 const element = id => document.getElementById(id);
 const plot = document.querySelector('.plot svg');
 let selected = choices[0];
+
+// ----------------------------------------------------
+// GRAFIK DAN RIWAYAT SESI
+// ----------------------------------------------------
 
 function renderInstrument() {
   const {field, title, unit} = selected.dataset;
@@ -60,6 +68,10 @@ for (const button of choices) {
   });
 }
 
+// ----------------------------------------------------
+// TOMBOL SIMPAN KE RIWAYAT
+// ----------------------------------------------------
+
 const saveButton = element('save-reading');
 const saveFeedback = element('save-feedback');
 let saving = false;
@@ -98,6 +110,10 @@ saveButton.addEventListener('click', async () => {
   }
 });
 
+// ----------------------------------------------------
+// PEMBARUAN TAMPILAN PEMANTAUAN
+// ----------------------------------------------------
+
 function render(message) {
   updateSaveButton();
   for (const field of fields) {
@@ -107,6 +123,10 @@ function render(message) {
   statusLine.textContent = message;
   renderInstrument();
 }
+
+// ----------------------------------------------------
+// KONEKSI KE REALTIME DATABASE
+// ----------------------------------------------------
 
 function connect() {
   const stream = new EventSource(endpoint);

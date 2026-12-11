@@ -1,3 +1,7 @@
+// ----------------------------------------------------
+// KOLOM DAN FORMAT TABEL RIWAYAT
+// ----------------------------------------------------
+
 // Urutan ini mengikuti kolom tabel di riwayat.html setelah kolom waktu.
 const keys = ['suhu', 'ph', 'tds', 'kekeruhan', 'jarak', 'r', 'g', 'b', 'c'];
 const number = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 });
@@ -10,6 +14,10 @@ const rows = region.querySelector('tbody');
 const retry = document.querySelector('.archive-retry');
 retry.addEventListener('click', () => location.reload());
 
+// ----------------------------------------------------
+// PESAN SAAT RIWAYAT GAGAL DIMUAT
+// ----------------------------------------------------
+
 function showError(error) {
   region.hidden = true;
   retry.hidden = false;
@@ -17,6 +25,10 @@ function showError(error) {
     ? 'Firestore menolak akses baca ke riwayat sensor.'
     : 'Riwayat belum dapat dimuat. Periksa koneksi lalu coba lagi.';
 }
+
+// ----------------------------------------------------
+// BACA DAN TAMPILKAN RIWAYAT
+// ----------------------------------------------------
 
 try {
   const { readings, query, orderBy, limit, onSnapshot } = await import('./arsip.js');

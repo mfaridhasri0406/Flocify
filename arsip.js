@@ -2,6 +2,10 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/fireba
 import { getFirestore, collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 export { query, orderBy, limit, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
+// ----------------------------------------------------
+// PENGATURAN CLOUD FIRESTORE
+// ----------------------------------------------------
+
 const firebaseConfig = {
   apiKey: "AIzaSyAb1gofEzRby_zfL5-J-ax4vKbTcME67EQ",
   authDomain: "flocify-f6c3c.firebaseapp.com",
@@ -11,6 +15,10 @@ const firebaseConfig = {
 // Halaman Pemantauan menulis ke koleksi yang sama dengan yang dibaca halaman Riwayat.
 const historyCollection = 'history';
 export const readings = collection(getFirestore(initializeApp(firebaseConfig)), historyCollection);
+
+// ----------------------------------------------------
+// SIMPAN PEMBACAAN SENSOR
+// ----------------------------------------------------
 
 export function saveReading(values) {
   // Waktu simpan berasal dari server agar urutan arsip konsisten antarperangkat.
