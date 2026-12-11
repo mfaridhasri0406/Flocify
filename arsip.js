@@ -1,0 +1,16 @@
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import { getFirestore, collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+export { query, orderBy, limit, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAb1gofEzRby_zfL5-J-ax4vKbTcME67EQ",
+  authDomain: "flocify-f6c3c.firebaseapp.com",
+  projectId: "flocify-f6c3c",
+  appId: "1:697660566287:web:e8c8f235d315e9593e6c7a"
+};
+const historyCollection = 'history';
+export const readings = collection(getFirestore(initializeApp(firebaseConfig)), historyCollection);
+
+export function saveReading(values) {
+  return addDoc(readings, { ...values, timestamp: serverTimestamp() });
+}

@@ -1,10 +1,3 @@
-const firebaseConfig = {
-  apiKey: "AIzaSyAb1gofEzRby_zfL5-J-ax4vKbTcME67EQ",
-  authDomain: "flocify-f6c3c.firebaseapp.com",
-  projectId: "flocify-f6c3c",
-  appId: "1:697660566287:web:e8c8f235d315e9593e6c7a"
-};
-const historyCollection = 'history';
 const keys = ['suhu', 'ph', 'tds', 'kekeruhan', 'jarak', 'r', 'g', 'b', 'c'];
 const number = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 });
 const date = new Intl.DateTimeFormat('id-ID', {
@@ -25,12 +18,8 @@ function showError(error) {
 }
 
 try {
-  const [{ initializeApp }, { getFirestore, collection, query, orderBy, limit, onSnapshot }] = await Promise.all([
-    import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
-    import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js')
-  ]);
-  const db = getFirestore(initializeApp(firebaseConfig));
-  const recent = query(collection(db, historyCollection), orderBy('timestamp', 'desc'), limit(50));
+  const { readings, query, orderBy, limit, onSnapshot } = await import('./arsip.js');
+  const recent = query(readings, orderBy('timestamp', 'desc'), limit(50));
   onSnapshot(recent, { includeMetadataChanges: true }, snapshot => {
     const records = snapshot.docs.map(doc => {
       const data = doc.data();

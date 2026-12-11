@@ -58,7 +58,37 @@ for (const button of choices) {
   });
 }
 
+const saveButton = element('save-reading');
+const saveFeedback = element('save-feedback');
+let saving = false;
+
+function updateSaveButton() {
+  saveButton.disabled = saving || !fields.some(field => Number.isFinite(sample[field]));
+}
+
+saveButton.addEventListener('click', async () => {
+  if (saveButton.disabled) return;
+  const values = Object.fromEntries(fields.filter(field => Number.isFinite(sample[field]))
+    .map(field => [field, sample[field]]));
+  saving = true;
+  updateSaveButton();
+  saveFeedback.textContent = 'Menunggu konfirmasi penyimpanan dari Firestore…';
+  try {
+    const { saveReading } = await import('./arsip.js');
+    await saveReading(values);
+    saveFeedback.textContent = 'Pembacaan tersimpan. Buka Riwayat untuk melihat hasilnya.';
+  } catch (error) {
+    saveFeedback.textContent = error.code === 'permission-denied'
+      ? 'Pembacaan belum tersimpan. Firestore menolak izin tulis.'
+      : 'Pembacaan belum tersimpan. Periksa koneksi lalu coba lagi.';
+  } finally {
+    saving = false;
+    updateSaveButton();
+  }
+});
+
 function render(message) {
+  updateSaveButton();
   for (const field of fields) {
     const value = sample[field];
     document.getElementById(field).textContent = Number.isFinite(value) ? format.format(value) : '–';

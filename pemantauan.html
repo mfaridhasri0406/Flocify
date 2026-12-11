@@ -15,7 +15,13 @@
 <a href="pengujian.html">Pengujian</a>
 <a href="riwayat.html">Riwayat</a></nav>
   </div></header>
-  <main class="wrap"><section class="monitor"><div class="monitor-head"><p class="kicker">Sensor ESP32</p><h1>Pemantauan air</h1><p id="status" role="status">Menghubungkan ke Firebase…</p></div><div class="readings"><section class="water-panel" aria-labelledby="water-title">
+  <main class="wrap"><section class="monitor"><div class="monitor-head"><p class="kicker">Sensor ESP32</p><h1>Pemantauan air</h1><p id="status" role="status">Menghubungkan ke Firebase…</p>
+  <div class="save-tools">
+    <button type="button" id="save-reading" aria-describedby="save-feedback" disabled>Simpan ke riwayat</button>
+    <a href="riwayat.html">Lihat riwayat</a>
+  </div>
+  <p id="save-feedback" role="status">Tombol aktif saat ada pembacaan sensor.</p>
+</div><div class="readings"><section class="water-panel" aria-labelledby="water-title">
   <h2 id="water-title">Parameter air</h2>
   <div class="parameter-picker" role="group" aria-label="Pilih parameter untuk melihat tren">
     <button type="button" data-field="suhu" data-title="Suhu air" data-unit="°C" aria-pressed="true"><span>Suhu</span><small><b id="suhu">–</b> °C</small></button>
