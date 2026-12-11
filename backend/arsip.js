@@ -1,6 +1,6 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { getFirestore, collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-export { query, orderBy, limit, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import { query, orderBy, limit, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 // ----------------------------------------------------
 // PENGATURAN CLOUD FIRESTORE
@@ -14,7 +14,7 @@ const firebaseConfig = {
 };
 // Halaman Pemantauan menulis ke koleksi yang sama dengan yang dibaca halaman Riwayat.
 const historyCollection = 'history';
-export const readings = collection(getFirestore(initializeApp(firebaseConfig)), historyCollection);
+const readings = collection(getFirestore(initializeApp(firebaseConfig)), historyCollection);
 
 // ----------------------------------------------------
 // SIMPAN PEMBACAAN SENSOR
@@ -23,4 +23,13 @@ export const readings = collection(getFirestore(initializeApp(firebaseConfig)), 
 export function saveReading(values) {
   // Waktu simpan berasal dari server agar urutan arsip konsisten antarperangkat.
   return addDoc(readings, { ...values, timestamp: serverTimestamp() });
+}
+
+// ----------------------------------------------------
+// BACA RIWAYAT TERBARU
+// ----------------------------------------------------
+
+export function listenToHistory(onUpdate, onError) {
+  const recent = query(readings, orderBy('timestamp', 'desc'), limit(50));
+  return onSnapshot(recent, { includeMetadataChanges: true }, onUpdate, onError);
 }

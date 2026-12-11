@@ -31,10 +31,8 @@ function showError(error) {
 // ----------------------------------------------------
 
 try {
-  const { readings, query, orderBy, limit, onSnapshot } = await import('./arsip.js');
-  const recent = query(readings, orderBy('timestamp', 'desc'), limit(50));
-  // Perubahan metadata memberi tahu halaman saat hasil dari cache telah dikonfirmasi oleh server.
-  onSnapshot(recent, { includeMetadataChanges: true }, snapshot => {
+  const { listenToHistory } = await import('../backend/arsip.js');
+  listenToHistory(snapshot => {
     const records = snapshot.docs.map(doc => {
       const data = doc.data();
       const time = data.timestamp?.toDate?.();

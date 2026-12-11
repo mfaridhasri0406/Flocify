@@ -2,7 +2,7 @@
 // PENGATURAN DATA SENSOR
 // ----------------------------------------------------
 
-const endpoint = 'https://flocify-f6c3c-default-rtdb.asia-southeast1.firebasedatabase.app/.json';
+import { listenToSensor } from '../backend/realtime.js';
 const fields = ['suhu', 'ph', 'tds', 'kekeruhan', 'jarak', 'r', 'g', 'b', 'c'];
 const format = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 });
 const statusLine = document.getElementById('status');
@@ -97,7 +97,7 @@ saveButton.addEventListener('click', async () => {
   updateSaveButton();
   saveFeedback.textContent = 'Menunggu konfirmasi penyimpanan dari Firestore…';
   try {
-    const { saveReading } = await import('./arsip.js');
+    const { saveReading } = await import('../backend/arsip.js');
     await saveReading(values);
     saveFeedback.textContent = 'Pembacaan tersimpan. Buka Riwayat untuk melihat hasilnya.';
   } catch (error) {
@@ -128,48 +128,33 @@ function render(message) {
 // KONEKSI KE REALTIME DATABASE
 // ----------------------------------------------------
 
-function connect() {
-  const stream = new EventSource(endpoint);
-  function retry(message) {
-    stream.close();
-    // Kosongkan tampilan agar pembacaan lama tidak tersimpan sebagai data terkini saat koneksi putus.
-    sample = {};
-    render(message + ' Mencoba kembali dalam 5 detik.');
-    setTimeout(connect, 5000);
-  }
-
-  function update(event) {
-    const { path, data } = JSON.parse(event.data);
-    // Pada akar Realtime Database, put mengganti seluruh sampel dan patch hanya memperbarui kanal yang dikirim.
-    if (path === '/') {
-      if (event.type === 'put') sample = {};
-      for (const field of fields) {
-        if (data && Object.hasOwn(data, field)) sample[field] = data[field];
-      }
-    } else {
-      const field = path.slice(1);
-      if (!fields.includes(field)) return;
-      sample[field] = data;
+listenToSensor((type, path, data) => {
+  // Pada akar Realtime Database, put mengganti seluruh sampel dan patch hanya memperbarui kanal yang dikirim.
+  if (path === '/') {
+    if (type === 'put') sample = {};
+    for (const field of fields) {
+      if (data && Object.hasOwn(data, field)) sample[field] = data[field];
     }
-    const hasData = fields.some(field => Number.isFinite(sample[field]));
-    const time = Date.now();
-    for (const [field, points] of historyByField) {
-      // Tambahkan titik grafik hanya untuk kanal yang diterima dalam peristiwa ini.
-      const received = path === '/' ? data && Object.hasOwn(data, field) : path === '/' + field;
-      if (received && Number.isFinite(sample[field])) {
-        points.push({time, value: sample[field]});
-        if (points.length > 30) points.shift();
-      }
-    }
-    render(hasData
-      ? 'Data diterima pukul ' + new Date().toLocaleTimeString('id-ID') + '.'
-      : 'Menunggu pembacaan sensor dari ESP32.');
+  } else {
+    const field = path.slice(1);
+    if (!fields.includes(field)) return;
+    sample[field] = data;
   }
-
-  stream.addEventListener('put', update);
-  stream.addEventListener('patch', update);
-  stream.addEventListener('cancel', () => retry('Izin baca data Firebase ditolak.'));
-  stream.addEventListener('auth_revoked', () => retry('Izin baca data Firebase telah berakhir.'));
-  stream.onerror = () => retry('Firebase belum dapat diakses. Periksa koneksi dan izin baca data.');
-}
-connect();
+  const hasData = fields.some(field => Number.isFinite(sample[field]));
+  const time = Date.now();
+  for (const [field, points] of historyByField) {
+    // Tambahkan titik grafik hanya untuk kanal yang diterima dalam peristiwa ini.
+    const received = path === '/' ? data && Object.hasOwn(data, field) : path === '/' + field;
+    if (received && Number.isFinite(sample[field])) {
+      points.push({time, value: sample[field]});
+      if (points.length > 30) points.shift();
+    }
+  }
+  render(hasData
+    ? 'Data diterima pukul ' + new Date().toLocaleTimeString('id-ID') + '.'
+    : 'Menunggu pembacaan sensor dari ESP32.');
+}, message => {
+  // Buang sampel lama saat aliran terputus agar tombol simpan mengikuti status perangkat.
+  sample = {};
+  render(message);
+});
