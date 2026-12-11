@@ -63,13 +63,20 @@ const saveFeedback = element('save-feedback');
 let saving = false;
 
 function updateSaveButton() {
-  saveButton.disabled = saving || !fields.some(field => Number.isFinite(sample[field]));
+  const hasReading = fields.some(field => Number.isFinite(sample[field]));
+  saveButton.disabled = saving || !hasReading;
+  element('save-label').textContent = saving ? 'Menyimpan…' : 'Simpan ke riwayat';
+  if (!saving && !saveFeedback.dataset.result) {
+    const hint = hasReading ? 'Simpan pembacaan yang sedang tampil.' : 'Menunggu pembacaan sensor sebelum menyimpan.';
+    if (saveFeedback.textContent !== hint) saveFeedback.textContent = hint;
+  }
 }
 
 saveButton.addEventListener('click', async () => {
   if (saveButton.disabled) return;
   const values = Object.fromEntries(fields.filter(field => Number.isFinite(sample[field]))
     .map(field => [field, sample[field]]));
+  saveFeedback.dataset.result = 'true';
   saving = true;
   updateSaveButton();
   saveFeedback.textContent = 'Menunggu konfirmasi penyimpanan dari Firestore…';

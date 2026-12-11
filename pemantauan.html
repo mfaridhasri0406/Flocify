@@ -15,12 +15,15 @@
 <a href="pengujian.html">Pengujian</a>
 <a href="riwayat.html">Riwayat</a></nav>
   </div></header>
-  <main class="wrap"><section class="monitor"><div class="monitor-head"><p class="kicker">Sensor ESP32</p><h1>Pemantauan air</h1><p id="status" role="status">Menghubungkan ke Firebase…</p>
-  <div class="save-tools">
-    <button type="button" id="save-reading" aria-describedby="save-feedback" disabled>Simpan ke riwayat</button>
+  <main class="wrap"><section class="monitor"><div class="monitor-head"><div class="monitor-heading"><p class="kicker">Sensor ESP32</p><h1>Pemantauan air</h1><p id="status" role="status">Menghubungkan ke Firebase…</p></div>
+  <div class="save-panel"><div class="save-tools">
+    <button type="button" id="save-reading" aria-describedby="save-feedback" disabled>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h13l4 4v14H3V3z M7 3v6h9V3 M7 21v-8h10v8"/></svg>
+      <span id="save-label">Simpan ke riwayat</span>
+    </button>
     <a href="riwayat.html">Lihat riwayat</a>
   </div>
-  <p id="save-feedback" role="status">Tombol aktif saat ada pembacaan sensor.</p>
+  <p id="save-feedback" role="status">Menunggu pembacaan sensor sebelum menyimpan.</p></div>
 </div><div class="readings"><section class="water-panel" aria-labelledby="water-title">
   <h2 id="water-title">Parameter air</h2>
   <div class="parameter-picker" role="group" aria-label="Pilih parameter untuk melihat tren">
