@@ -8,9 +8,11 @@ const firebaseConfig = {
   projectId: "flocify-f6c3c",
   appId: "1:697660566287:web:e8c8f235d315e9593e6c7a"
 };
+// Halaman Pemantauan menulis ke koleksi yang sama dengan yang dibaca halaman Riwayat.
 const historyCollection = 'history';
 export const readings = collection(getFirestore(initializeApp(firebaseConfig)), historyCollection);
 
 export function saveReading(values) {
+  // Waktu simpan berasal dari server agar urutan arsip konsisten antarperangkat.
   return addDoc(readings, { ...values, timestamp: serverTimestamp() });
 }

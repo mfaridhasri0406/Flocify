@@ -1,3 +1,4 @@
+// Urutan ini mengikuti kolom tabel di riwayat.html setelah kolom waktu.
 const keys = ['suhu', 'ph', 'tds', 'kekeruhan', 'jarak', 'r', 'g', 'b', 'c'];
 const number = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 });
 const date = new Intl.DateTimeFormat('id-ID', {
@@ -20,6 +21,7 @@ function showError(error) {
 try {
   const { readings, query, orderBy, limit, onSnapshot } = await import('./arsip.js');
   const recent = query(readings, orderBy('timestamp', 'desc'), limit(50));
+  // Perubahan metadata memberi tahu halaman saat hasil dari cache telah dikonfirmasi oleh server.
   onSnapshot(recent, { includeMetadataChanges: true }, snapshot => {
     const records = snapshot.docs.map(doc => {
       const data = doc.data();

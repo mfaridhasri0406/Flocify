@@ -4,6 +4,7 @@ const format = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 });
 const statusLine = document.getElementById('status');
 let sample = {};
 const choices = [...document.querySelectorAll('.parameter-picker button')];
+// Grafik memakai 30 pembacaan terakhir per parameter selama halaman ini terbuka.
 const historyByField = new Map(choices.map(button => [button.dataset.field, []]));
 const clock = new Intl.DateTimeFormat('id-ID', {hour: '2-digit', minute: '2-digit', second: '2-digit'});
 const element = id => document.getElementById(id);
@@ -31,6 +32,7 @@ function renderInstrument() {
     const values = points.map(point => point.value);
     const low = Math.min(...values), high = Math.max(...values);
     const duration = points.at(-1).time - points[0].time;
+    // Jarak horizontal mengikuti waktu penerimaan. Jika waktunya sama, gunakan urutan sampel.
     const coordinates = points.map((point, index) => {
       const x = duration ? (point.time - points[0].time) / duration : index / (points.length - 1);
       const y = high === low ? 50 : 94 - 88 * (point.value - low) / (high - low);
@@ -63,6 +65,7 @@ const saveFeedback = element('save-feedback');
 let saving = false;
 
 function updateSaveButton() {
+  // Satu nilai sensor sudah cukup untuk disimpan, termasuk nilai nol.
   const hasReading = fields.some(field => Number.isFinite(sample[field]));
   saveButton.disabled = saving || !hasReading;
   element('save-label').textContent = saving ? 'Menyimpan…' : 'Simpan ke riwayat';
@@ -74,6 +77,7 @@ function updateSaveButton() {
 
 saveButton.addEventListener('click', async () => {
   if (saveButton.disabled) return;
+  // Salin nilai saat tombol diklik agar pembaruan sensor berikutnya tidak mengubah isi arsip ini.
   const values = Object.fromEntries(fields.filter(field => Number.isFinite(sample[field]))
     .map(field => [field, sample[field]]));
   saveFeedback.dataset.result = 'true';
@@ -108,6 +112,7 @@ function connect() {
   const stream = new EventSource(endpoint);
   function retry(message) {
     stream.close();
+    // Kosongkan tampilan agar pembacaan lama tidak tersimpan sebagai data terkini saat koneksi putus.
     sample = {};
     render(message + ' Mencoba kembali dalam 5 detik.');
     setTimeout(connect, 5000);
@@ -115,6 +120,7 @@ function connect() {
 
   function update(event) {
     const { path, data } = JSON.parse(event.data);
+    // Pada akar Realtime Database, put mengganti seluruh sampel dan patch hanya memperbarui kanal yang dikirim.
     if (path === '/') {
       if (event.type === 'put') sample = {};
       for (const field of fields) {
@@ -128,6 +134,7 @@ function connect() {
     const hasData = fields.some(field => Number.isFinite(sample[field]));
     const time = Date.now();
     for (const [field, points] of historyByField) {
+      // Tambahkan titik grafik hanya untuk kanal yang diterima dalam peristiwa ini.
       const received = path === '/' ? data && Object.hasOwn(data, field) : path === '/' + field;
       if (received && Number.isFinite(sample[field])) {
         points.push({time, value: sample[field]});
