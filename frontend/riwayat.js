@@ -3,8 +3,8 @@
 // ----------------------------------------------------
 
 // Urutan ini mengikuti kolom tabel di riwayat.html setelah kolom waktu.
-const keys = ['suhu', 'ph', 'tds', 'kekeruhan', 'jarak', 'r', 'g', 'b', 'c'];
-const number = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 });
+const keys = ['suhu', 'ph', 'tds', 'kekeruhan', 'turbidity_ao_v', 'jarak', 'r', 'g', 'b', 'c'];
+const number = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 3 });
 const date = new Intl.DateTimeFormat('id-ID', {
   dateStyle: 'medium', timeStyle: 'medium', timeZone: 'Asia/Jakarta'
 });

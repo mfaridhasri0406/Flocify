@@ -3,8 +3,8 @@
 // ----------------------------------------------------
 
 import { listenToSensor } from '../backend/realtime.js';
-const fields = ['suhu', 'ph', 'tds', 'kekeruhan', 'jarak', 'r', 'g', 'b', 'c'];
-const format = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 });
+const fields = ['suhu', 'ph', 'tds', 'turbidity_ao_v', 'jarak', 'r', 'g', 'b', 'c'];
+const format = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 3 });
 const statusLine = document.getElementById('status');
 let sample = {};
 const choices = [...document.querySelectorAll('.parameter-picker button')];
@@ -128,33 +128,59 @@ function render(message) {
 // KONEKSI KE REALTIME DATABASE
 // ----------------------------------------------------
 
-listenToSensor(fields, (type, path, data) => {
-  // Pada akar Realtime Database, put mengganti seluruh sampel dan patch hanya memperbarui kanal yang dikirim.
-  if (path === '/') {
-    if (type === 'put') sample = {};
-    for (const field of fields) {
-      if (data && Object.hasOwn(data, field)) sample[field] = data[field];
-    }
-  } else {
-    const field = path.slice(1);
-    if (!fields.includes(field)) return;
-    sample[field] = data;
-  }
-  const hasData = fields.some(field => Number.isFinite(sample[field]));
-  const time = Date.now();
-  for (const [field, points] of historyByField) {
-    // Tambahkan titik grafik hanya untuk kanal yang diterima dalam peristiwa ini.
-    const received = path === '/' ? data && Object.hasOwn(data, field) : path === '/' + field;
-    if (received && Number.isFinite(sample[field])) {
-      points.push({time, value: sample[field]});
-      if (points.length > 30) points.shift();
-    }
-  }
-  render(hasData
-    ? 'Data diterima pukul ' + new Date().toLocaleTimeString('id-ID') + '.'
-    : 'Menunggu pembacaan sensor dari ESP32.');
-}, message => {
-  // Buang sampel lama saat aliran terputus agar tombol simpan mengikuti status perangkat.
+let lastTimestamp;
+
+listenToSensor(data => {
   sample = {};
+  const issues = [];
+  if (!data) {
+    element('diagnostic').hidden = true;
+    element('color-info').textContent = 'Menunggu data warna dari ESP32.';
+    render('Firebase terhubung. Menunggu kiriman pertama dari ESP32.');
+    return;
+  }
+
+  // Abaikan nilai yang ditandai gagal oleh firmware, sekalipun masih berupa angka.
+  const parameters = [
+    ['suhu', 'suhu_c', 'Suhu'],
+    ['ph', 'ph', 'pH'],
+    ['tds', 'tds_ppm', 'TDS'],
+    ['jarak', 'jarak_air_cm', 'Jarak']
+  ];
+  for (const [field, key, label] of parameters) {
+    const value = data[key];
+    if (data[field + '_valid'] === false || (field === 'ph' && (value < 0 || value > 14))) {
+      issues.push(label);
+    } else if (Number.isFinite(value)) {
+      sample[field] = value;
+    }
+  }
+  for (const key of ['turbidity_ao_v', 'r', 'g', 'b', 'c']) {
+    if (Number.isFinite(data[key])) sample[key] = data[key];
+  }
+  element('diagnostic').hidden = !issues.length;
+  element('diagnostic').textContent = 'Pembacaan tidak valid: ' + issues.join(', ') + '.';
+  element('color-info').textContent = ['r', 'g', 'b', 'c'].some(key => key in sample)
+    ? 'Intensitas cahaya pada empat kanal sensor.'
+    : 'ESP32 belum mengirim data warna.';
+
+  // Saat koneksi kembali, hindari mencatat sampel yang sama dua kali.
+  const timestamp = Number.isFinite(data.timestamp) ? data.timestamp : null;
+  if (timestamp === null || timestamp !== lastTimestamp) {
+    const time = timestamp ?? Date.now();
+    for (const [field, points] of historyByField) {
+      if (Number.isFinite(sample[field])) {
+        points.push({time, value: sample[field]});
+        if (points.length > 30) points.shift();
+      }
+    }
+    lastTimestamp = timestamp;
+  }
+  render(timestamp === null ? 'Data ESP32 diterima tanpa waktu pengiriman.'
+    : 'Kiriman terakhir dari ESP32: ' + new Date(timestamp).toLocaleString('id-ID', {timeZone: 'Asia/Jakarta'}) + ' WIB.');
+}, message => {
+  sample = {};
+  element('diagnostic').hidden = true;
+  element('color-info').textContent = 'Menunggu koneksi ke ESP32.';
   render(message);
 });

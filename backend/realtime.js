@@ -1,38 +1,28 @@
 // ----------------------------------------------------
-// BACA SEMBILAN JALUR SENSOR MELALUI SATU KONEKSI FIREBASE
+// PEMBACAAN TERBARU ESP32
 // ----------------------------------------------------
 
 const databaseURL = 'https://flocify-f6c3c-default-rtdb.asia-southeast1.firebasedatabase.app';
 
-export async function listenToSensor(fields, onUpdate, onDisconnect) {
+export async function listenToSensor(onUpdate, onDisconnect) {
   try {
     const [{ app }, { getDatabase, ref, onValue }] = await Promise.all([
       import('./firebase.js'),
       import('https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js')
     ]);
     const db = getDatabase(app, databaseURL);
-    const values = {};
-    let connected = false;
-
-    // Abaikan cache saat terputus agar nilai lama tidak dapat disimpan sebagai sampel baru.
-    onValue(ref(db, '.info/connected'), snapshot => {
-      connected = snapshot.val() === true;
-      if (!connected) {
+    let stopListening;
+    onValue(ref(db, '.info/connected'), connection => {
+      stopListening?.();
+      if (!connection.val()) {
         onDisconnect('Menunggu koneksi ke Firebase…');
-      } else if (Object.keys(values).length) {
-        onUpdate('put', '/', { ...values });
+        return;
       }
+      // Satu peristiwa mewakili seluruh sampel yang dikirim melalui PUT oleh ESP32.
+      stopListening = onValue(ref(db, 'Flocify/latest'), snapshot => {
+        onUpdate(snapshot.val());
+      }, () => onDisconnect('Firebase menolak akses baca data ESP32.'));
     });
-
-    for (const field of fields) {
-      onValue(ref(db, field), snapshot => {
-        values[field] = snapshot.val();
-        if (connected) onUpdate('put', '/' + field, values[field]);
-      }, () => {
-        delete values[field];
-        if (connected) onUpdate('put', '/' + field, null);
-      });
-    }
   } catch {
     onDisconnect('Koneksi Firebase belum tersedia. Muat ulang halaman untuk mencoba lagi.');
   }
